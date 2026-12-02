@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [v0.1.8](https://github.com/sicksubroutine/up-forever/releases/tag/v0.1.8) - 2026-12-02
+
+<small>[Compare with v0.1.7](https://github.com/sicksubroutine/up-forever/compare/v0.1.7...v0.1.8)</small>
+
 ## [v0.1.7](https://github.com/sicksubroutine/up-forever/releases/tag/v0.1.7) - 2026-11-13
 
 <small>[Compare with v0.1.6](https://github.com/sicksubroutine/up-forever/compare/v0.1.6...v0.1.7)</small>
