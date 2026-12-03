@@ -85,10 +85,21 @@ if(BUILD_TESTING)
         )
         doctest_discover_tests("${test_target}")
     endforeach()
+    # The same header for a dev build: VERSION_FULL carries what project() can't.
+    up_forever_header(
+        NAMESPACE up_forever_dev
+        OUT "${PROJECT_GENERATED_INCLUDE_DIR}/up_forever/version_dev.hpp"
+        VERSION_FULL "${PROJECT_VERSION}.dev7"
+    )
     up_forever_build_info(
         TARGET test_build_info
         NAMESPACE up_forever
         OUT "${PROJECT_GENERATED_INCLUDE_DIR}/up_forever/build_info.hpp"
+    )
+
+    add_test(
+        NAME "the full version: explicit, scikit-build-core's, or project()'s"
+        COMMAND "${CMAKE_COMMAND}" "-DUP_FOREVER_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_full.cmake"
     )
 
     find_package(Git REQUIRED)
@@ -110,6 +121,12 @@ if(BUILD_TESTING)
             NAME "up_forever_python: names from project()"
             COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_version_py.py" "${python_dir}/derived/version.py"
                     "${PROJECT_VERSION}" up-forever up_forever UP_FOREVER_ENV up_forever
+        )
+        up_forever_python(OUT "${python_dir}/dev/version.py" VERSION_FULL "${PROJECT_VERSION}.dev7")
+        add_test(
+            NAME "up_forever_python: a dev version keeps its suffix"
+            COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_version_py.py" "${python_dir}/dev/version.py"
+                    "${PROJECT_VERSION}.dev7" up-forever up_forever UP_FOREVER_ENV up_forever
         )
         add_test(
             NAME "up_forever_python: PACKAGE and MODULE override them"

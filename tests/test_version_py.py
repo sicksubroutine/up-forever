@@ -4,6 +4,7 @@ Usage: test_version_py.py <version.py> <version> <package> <module> <env variabl
 """
 
 import importlib.util
+import re
 import sys
 from _frozen_importlib import ModuleSpec
 from types import ModuleType
@@ -17,7 +18,11 @@ def main() -> int:
     v: ModuleType = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(v)
 
-    expected_tuple: tuple[int, ...] = tuple(int(part) for part in version.split("."))
+    # version is the full string (0.6.0.dev1); the tuple and MAJOR/MINOR/PATCH are only its numbers.
+    numbers = re.match(r"\d+\.\d+\.\d+", version)
+    assert numbers is not None, f"{version!r} doesn't start with MAJOR.MINOR.PATCH"
+    expected_tuple: tuple[int, ...] = tuple(int(part) for part in numbers.group().split("."))
+    expected_suffix: str = version[numbers.end():].lstrip(".-+")
     checks: dict[
         str,
         tuple[Any, str] | tuple[Any, tuple[int, ...]] | tuple[tuple[Any, Any, Any], tuple[int, ...]] | tuple[Any, bool],
@@ -29,6 +34,7 @@ def main() -> int:
         "MODULE_NAME":          (v.MODULE_NAME, module),
         "ENV_VARIABLE":         (v.ENV_VARIABLE, env),
         "full_version":         (v.full_version, f"{project} v{version}"),
+        "SUFFIX":               (v.SUFFIX, expected_suffix),
         "at_least(itself)":     (v.at_least(*expected_tuple), True),
         "at_least(next major)": (v.at_least(expected_tuple[0] + 1), False),
     }

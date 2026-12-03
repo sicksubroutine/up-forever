@@ -14,25 +14,67 @@ function(_up_forever_require_version caller)
     endif()
 endfunction()
 
-# up_forever_header(NAMESPACE <ns> OUT <file>)
+# The full version string, which project() can't hold (it takes numbers only, so 0.6.0.dev1 arrives as
+# 0.6.0): `explicit` when given, else scikit-build-core's SKBUILD_PROJECT_VERSION_FULL, else
+# PROJECT_VERSION. It has to be PROJECT_VERSION plus an optional suffix that starts with a letter (after
+# one . - or +), so the numbers and the string can't disagree. Sets <out_full>, <out_suffix> (dev1, rc2,
+# g1a2b3c, or empty) and <out_ok>.
+function(_up_forever_split_version explicit out_full out_suffix out_ok)
+    if(NOT explicit STREQUAL "")
+        set(full "${explicit}")
+    elseif(DEFINED SKBUILD_PROJECT_VERSION_FULL)
+        set(full "${SKBUILD_PROJECT_VERSION_FULL}")
+    else()
+        set(full "${PROJECT_VERSION}")
+    endif()
+    set(suffix "")
+    set(ok FALSE)
+    string(LENGTH "${PROJECT_VERSION}" length)
+    string(SUBSTRING "${full}" 0 ${length} head)
+    if(head STREQUAL PROJECT_VERSION)
+        string(SUBSTRING "${full}" ${length} -1 tail)
+        if(tail STREQUAL "")
+            set(ok TRUE)
+        elseif(tail MATCHES "^[.+-]?([A-Za-z][A-Za-z0-9.+-]*)$")
+            set(suffix "${CMAKE_MATCH_1}")
+            set(ok TRUE)
+        endif()
+    endif()
+    set(${out_full} "${full}" PARENT_SCOPE)
+    set(${out_suffix} "${suffix}" PARENT_SCOPE)
+    set(${out_ok} ${ok} PARENT_SCOPE)
+endfunction()
+
+# Sets UF_VERSION_FULL and UF_VERSION_SUFFIX in the caller for the templates, or stops the configure.
+macro(_up_forever_resolve_version caller explicit)
+    _up_forever_split_version("${explicit}" UF_VERSION_FULL UF_VERSION_SUFFIX _uf_version_ok)
+    if(NOT _uf_version_ok)
+        message(FATAL_ERROR "${caller}: the full version '${UF_VERSION_FULL}' has to be project()'s "
+                            "'${PROJECT_VERSION}' plus a suffix like .dev1 or rc2, so its numbers agree")
+    endif()
+endmacro()
+
+# up_forever_header(NAMESPACE <ns> OUT <file> [VERSION_FULL <version>])
 #
 # Writes the flat Version header for the calling project: name and version come from its
-# project(), the namespace from NAMESPACE.
+# project(), the namespace from NAMESPACE. VERSION_FULL is the version with its pre-release part
+# (0.6.0.dev1); scikit-build-core builds get it on their own.
 #
 #   up_forever_header(NAMESPACE ezu OUT "${CMAKE_CURRENT_BINARY_DIR}/generated/include/ezu/version.hpp")
 function(up_forever_header)
-    cmake_parse_arguments(PARSE_ARGV 0 arg "" "NAMESPACE;OUT" "")
+    cmake_parse_arguments(PARSE_ARGV 0 arg "" "NAMESPACE;OUT;VERSION_FULL" "")
     if(NOT arg_NAMESPACE OR NOT arg_OUT)
         message(FATAL_ERROR "up_forever_header: NAMESPACE and OUT are required")
     endif()
     _up_forever_require_version(up_forever_header)
+    _up_forever_resolve_version(up_forever_header "${arg_VERSION_FULL}")
 
     set(VERSION_NAMESPACE "${arg_NAMESPACE}")
     # The function's own directory, not the caller's: that's what lets any consumer call it.
     configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../up_forever/version.hpp.in" "${arg_OUT}" @ONLY)
 endfunction()
 
-# up_forever_python(OUT <file> [PACKAGE <name>] [MODULE <name>])
+# up_forever_python(OUT <file> [PACKAGE <name>] [MODULE <name>] [VERSION_FULL <version>])
 #
 # Writes the Python version module for the calling project, the same facts as version.hpp. Python
 # has two names: PACKAGE is what pip installs (bear-config), MODULE what code imports
@@ -41,11 +83,12 @@ endfunction()
 #
 #   up_forever_python(OUT "${CMAKE_CURRENT_SOURCE_DIR}/src/my_app/version.py")
 function(up_forever_python)
-    cmake_parse_arguments(PARSE_ARGV 0 arg "" "OUT;PACKAGE;MODULE" "")
+    cmake_parse_arguments(PARSE_ARGV 0 arg "" "OUT;PACKAGE;MODULE;VERSION_FULL" "")
     if(NOT arg_OUT)
         message(FATAL_ERROR "up_forever_python: OUT is required")
     endif()
     _up_forever_require_version(up_forever_python)
+    _up_forever_resolve_version(up_forever_python "${arg_VERSION_FULL}")
 
     string(REPLACE "_" "-" UF_PACKAGE "${PROJECT_NAME}")
     string(REPLACE "-" "_" UF_MODULE "${PROJECT_NAME}")

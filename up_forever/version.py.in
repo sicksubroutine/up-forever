@@ -21,9 +21,11 @@ PATCH: Final[PatLiteral] = @PROJECT_VERSION_PATCH@
 
 version_tuple: Final[VersionTuple] = (@PROJECT_VERSION_MAJOR@, @PROJECT_VERSION_MINOR@, @PROJECT_VERSION_PATCH@)
 
-version: Literal["@PROJECT_VERSION@"] = "@PROJECT_VERSION@"
+version: Literal["@UF_VERSION_FULL@"] = "@UF_VERSION_FULL@"
 
-full_version: Literal["@PROJECT_NAME@ v@PROJECT_VERSION@"] = "@PROJECT_NAME@ v@PROJECT_VERSION@"
+full_version: Literal["@PROJECT_NAME@ v@UF_VERSION_FULL@"] = "@PROJECT_NAME@ v@UF_VERSION_FULL@"
+
+SUFFIX: Final[Literal["@UF_VERSION_SUFFIX@"]] = "@UF_VERSION_SUFFIX@"  # what follows the numbers (dev1, rc2); empty for a release
 
 
 def at_least(major: int, minor: int = 0, patch: int = 0) -> bool:
@@ -38,6 +40,7 @@ __all__ = [
     "MODULE_NAME",
     "PACKAGE_NAME",
     "PATCH",
+    "SUFFIX",
     "at_least",
     "full_version",
     "version",
