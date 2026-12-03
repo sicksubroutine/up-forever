@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [v0.1.10](https://github.com/sicksubroutine/up-forever/releases/tag/v0.1.10) - 2026-12-02
+
+<small>[Compare with v0.1.9](https://github.com/sicksubroutine/up-forever/compare/v0.1.9...v0.1.10)</small>
+
+### Code Refactoring
+
+- remove Final type hints from version.py.in ([83910c5](https://github.com/sicksubroutine/up-forever/commit/83910c594e2ee8de57773ed0047be4d89fe9be87) by chaz).
+
 ## [v0.1.9](https://github.com/sicksubroutine/up-forever/releases/tag/v0.1.9) - 2026-12-02
 
 <small>[Compare with v0.1.8](https://github.com/sicksubroutine/up-forever/compare/v0.1.8...v0.1.9)</small>
